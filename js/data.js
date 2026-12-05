@@ -126,7 +126,7 @@ export const PATH = { start: 6, end: -185, halfWidth: 6.6, gateZ: -142, houseFro
 // humanoid .glb that uses Mixamo / Ready Player Me bone names (Hips, Spine, LeftArm, ...).
 // Set enabled: false to fall back to the code-built figure in character.js.
 export const GLB_CONFIG = {
-  enabled: false,   // set to true once models/abdullah.glb is your avatar
+  enabled: true,
   url: "models/abdullah.glb",
   animUrl: "models/anims.glb",
   scale: 1,
