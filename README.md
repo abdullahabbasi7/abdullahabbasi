@@ -1,6 +1,6 @@
 # Abdullah Iftikhar Abbasi – 3D portfolio
 
-A GTA V-inspired portfolio: walk down Margalla Avenue, stop in mission markers to open project briefings, and hold <kbd>Tab</kbd> for the skill wheel.
+A GTA V-inspired portfolio. Walk down a sunny Islamabad street of Spanish / Mughal villas. Each project marker plays a short cinematic cutscene and then opens its briefing. The street ends inside the safehouse villa, where career and contact live. Hold <kbd>Tab</kbd> for the skill wheel.
 
 Plain HTML, CSS and JavaScript with [three.js](https://threejs.org) and [GSAP](https://gsap.com). There's no build step: every library lives in `vendor/`, so the site deploys to Vercel (or any static host) as is.
 
@@ -23,6 +23,7 @@ ES modules need a server, so opening `index.html` straight from disk won't work.
 | Skill wheel | Hold <kbd>Tab</kbd> (point and release), or click *Skill wheel*. <kbd>1</kbd>–<kbd>6</kbd> play a skill directly |
 | Walk to a zone | Click its blip on the mini-map |
 | Captions on/off | <kbd>C</kbd> |
+| Skip a cutscene | Click, <kbd>Esc</kbd>, <kbd>Space</kbd> or scroll |
 | Close briefing / wheel | <kbd>Esc</kbd> |
 | Phones | Scroll in guided mode; free roam shows a joystick |
 
@@ -38,8 +39,8 @@ Everything you'd want to change is in **`js/data.js`**: profile and contact deta
 index.html            page shell, HUD markup, import map
 css/style.css         HUD, loader, briefing drawer, skill wheel, page view
 js/data.js            all content
-js/main.js            renderer, intro, guided scroll + free roam, camera, zones, input
-js/world.js           avenue, buildings, trees, Margalla Hills, mission coronas
+js/main.js            renderer, intro, guided scroll + free roam, camera, cutscenes, zones, input
+js/world.js           villa street, safehouse interior, palms, Margalla Hills, coronas, colliders
 js/character.js       built-in stylized figure with its own animation blending
 js/glbCharacter.js    realistic rigged avatar: AnimationMixer + motion retargeting
 js/effects.js         skill showcase effects and mission holograms

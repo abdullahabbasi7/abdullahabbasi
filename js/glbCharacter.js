@@ -139,6 +139,7 @@ class GlbCharacter {
   constructor(gltf, animGltf) {
     this.object = new THREE.Group();
     this.object.name = "Abdullah";
+    this.isRealistic = true;
     const model = gltf.scene;
     model.scale.setScalar(GLB_CONFIG.scale);
     model.traverse((o) => {

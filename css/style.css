@@ -105,6 +105,19 @@ kbd { font-family: var(--cond); font-weight: 700; font-size: 0.78em; padding: 0 
 #joystick { position: absolute; right: 28px; bottom: calc(40px + var(--safe-b)); width: 120px; height: 120px; border-radius: 50%; background: rgba(251,250,247,0.55); border: 2px solid rgba(30,42,54,0.25); touch-action: none; }
 #joystick-knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: var(--ink); opacity: .8; }
 
+/* ---------- Cutscene letterbox ---------- */
+#letterbox { position: fixed; inset: 0; z-index: 9; pointer-events: none; }
+.lb { position: absolute; left: 0; right: 0; height: 11vh; background: #11171D; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+.lb-top { top: 0; transform: translateY(-100%); }
+.lb-bottom { bottom: 0; transform: translateY(100%); display: flex; justify-content: flex-end; align-items: center; padding: 0 22px; }
+body.cutscene .lb { transform: none; }
+body.cutscene #letterbox { pointer-events: auto; }
+.lb-skip { background: transparent; border: 0; color: rgba(251,250,247,0.75); font-family: var(--cond); font-weight: 700; font-size: 16px; cursor: pointer; }
+.lb-skip:hover { color: var(--paper); }
+#letterbox .lb-top, #letterbox .lb-bottom { pointer-events: auto; }
+body.cutscene #hud > :not(#subtitle) { opacity: 0 !important; pointer-events: none !important; }
+#hud > * { transition: opacity .3s ease; }
+
 /* ---------- Briefing ---------- */
 #briefing { position: fixed; z-index: 15; top: 70px; left: 16px; width: min(400px, calc(100vw - 32px)); max-height: calc(100vh - 70px - 230px);
   display: flex; flex-direction: column; border: 1px solid var(--line);

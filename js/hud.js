@@ -83,18 +83,13 @@ export class HUD {
       return [W / 2 + (dx * rx + dz * rz) * scale, H * 0.62 - (dx * f.x + dz * f.z) * scale];
     };
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#E4E6DE"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#D8CFB8"; ctx.fillRect(0, 0, W, H);
     // blocks and road as rotated quads
     const quad = (x0, z0, x1, z1, col) => {
       const p = [toMap(x0, z0), toMap(x1, z0), toMap(x1, z1), toMap(x0, z1)];
       ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(...p[0]); for (let i = 1; i < 4; i++) ctx.lineTo(...p[i]); ctx.closePath(); ctx.fill();
     };
-    quad(-40, PATH.start + 60, -13.5, PATH.end - 120, "#D3D7CF");
-    quad(13.5, PATH.start + 60, 40, PATH.end - 120, "#D3D7CF");
-    quad(-13, PATH.start + 60, 13, PATH.end - 120, "#F2F0EA");
-    quad(-7, PATH.start + 60, 7, PATH.end - 120, "#A5ABB1");
-    // cross streets every 50 m for a city-grid feel
-    for (let z = 0; z > PATH.end - 100; z -= 50) quad(-60, z + 3, 60, z - 3, "#B8BDC2");
+    for (const s of this.mapShapes || []) quad(s.x0, s.z0, s.x1, s.z1, s.color);
     // route line
     ctx.strokeStyle = "#E9A21A"; ctx.lineWidth = 3 * dpr; ctx.setLineDash([6 * dpr, 5 * dpr]);
     ctx.beginPath(); ctx.moveTo(...toMap(0, PATH.start)); ctx.lineTo(...toMap(0, PATH.end)); ctx.stroke(); ctx.setLineDash([]);

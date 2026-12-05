@@ -20,7 +20,6 @@ const TIPS = [
   "Stop inside a yellow marker to open a mission briefing.",
 ];
 const PX_PER_M = 44;
-const BOUND_X = 10.3;
 
 const state = {
   mode: "guided", started: false, paused: false, timeScale: 1,
@@ -85,6 +84,7 @@ async function init() {
   await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
   setProgress(0.25);
   world = buildWorld(scene, { quality });
+  hud.mapShapes = world.mapShapes;
   setProgress(0.5);
   character = (await loadGlbCharacter((p) => setProgress(0.5 + p * 0.12)).catch((e) => { console.error("Character model failed, using the built-in figure", e); return null; })) || new ProceduralCharacter();
   character.object.position.copy(player.pos);
@@ -230,8 +230,10 @@ function followCameraTarget() {
   return { pos: new THREE.Vector3(p.x + 1.05, 2.05, p.z + 5.4), look: new THREE.Vector3(p.x + 0.35, 1.35, p.z - 6) };
 }
 function missionCameraTarget(zone) {
-  if (window.innerWidth < 760) // briefing is a bottom sheet on phones: frame both higher and centred
+  if (window.innerWidth < 760) { // briefing is a bottom sheet on phones: frame both high in the view
+    if (zone.z < PATH.houseFront) return { pos: new THREE.Vector3(1.6, 3.3, zone.z + 7.9), look: new THREE.Vector3(1.6, -1.7, zone.z - 0.2) };
     return { pos: new THREE.Vector3(1.9, 4.6, zone.z + 12.8), look: new THREE.Vector3(1.9, -2.9, zone.z - 0.2) };
+  }
   return { pos: new THREE.Vector3(-0.6, 1.95, zone.z + 7.4), look: new THREE.Vector3(-0.55, 1.3, zone.z - 0.4) };
 }
 function showcaseCameraTarget() {
@@ -242,8 +244,19 @@ function showcaseCameraTarget() {
 }
 function exitMissionCamera() { state.cam = "follow"; character.setPresent(false); }
 
+const occRay = new THREE.Raycaster();
+function unoccluded(pivot, pos) {
+  // pull the camera in front of any wall between it and Abdullah
+  const dir = pos.clone().sub(pivot); const dist = dir.length(); if (dist < 0.01) return pos;
+  dir.divideScalar(dist);
+  occRay.set(pivot, dir); occRay.far = dist;
+  const hit = occRay.intersectObjects(world.occluders, false)[0];
+  return hit ? pivot.clone().addScaledVector(dir, Math.max(0.6, hit.distance - 0.35)) : pos;
+}
+
 function updateCamera(dt, now) {
   if (state.cam === "intro") return;
+  if (state.cam === "cutscene") { updateCutsceneCamera(); return; }
   let tgt;
   if (state.cam === "showcase" && now < state.showcaseUntil) tgt = showcaseCameraTarget();
   else if (state.cam === "showcase") { state.cam = state.activeZone && state.briefDismissed !== state.activeZone.id ? "mission" : "follow"; tgt = followCameraTarget(); }
@@ -258,6 +271,7 @@ function updateCamera(dt, now) {
   camRig.r = damp(camRig.r, tR, lambda, dt);
   camRig.y = damp(camRig.y, tgt.pos.y, lambda, dt);
   camRig.pos.set(piv.x + Math.sin(camRig.ang) * camRig.r, camRig.y, piv.z + Math.cos(camRig.ang) * camRig.r);
+  if (world.occluders.length) camRig.pos.copy(unoccluded(tmpV.set(piv.x, 1.55, piv.z).clone(), camRig.pos));
   camRig.look.x = damp(camRig.look.x, tgt.look.x, lambda, dt);
   camRig.look.y = damp(camRig.look.y, tgt.look.y, lambda, dt);
   camRig.look.z = damp(camRig.look.z, tgt.look.z, lambda, dt);
@@ -271,7 +285,7 @@ function updatePlayer(dt) {
   let desiredDir = null, desiredSpeed = 0;
   const prevHeading = player.heading;
 
-  if (state.cam === "intro") { /* stand still */ }
+  if (state.cam === "intro" || cut.active) { /* stand still */ }
   else if (state.mode === "guided") {
     const targetZ = clamp(scrollToZ(window.scrollY), PATH.end, PATH.start);
     const dz = targetZ - p.z;
@@ -314,6 +328,8 @@ function updatePlayer(dt) {
     const align = Math.max(0, Math.cos(angleDiff(player.heading, targetHeading)));
     p.x += Math.sin(player.heading) * player.speed * dt * align;
     p.z += Math.cos(player.heading) * player.speed * dt * align;
+  } else if (cut.active) {
+    // heading is fixed for the shots
   } else if (state.cam === "mission" && state.activeZone) {
     // face the camera at three-quarters while presenting the hologram
     const c = missionCameraTarget(state.activeZone).pos;
@@ -324,9 +340,8 @@ function updatePlayer(dt) {
     player.heading = dampAngle(player.heading, Math.PI, 3, dt);
   }
 
-  // boundaries and pedestal collisions
-  p.x = clamp(p.x, -BOUND_X, BOUND_X);
-  p.z = clamp(p.z, PATH.end - 6, PATH.start + 6);
+  // walls, garden gate, furniture, and the hologram pedestals
+  world.clampToBounds(p);
   for (const zn of ZONES) {
     const cx = 3.4, cz = zn.z - 0.4, dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz);
     if (d < 1.4 && d > 0.0001) { p.x = cx + (dx / d) * 1.4; p.z = cz + (dz / d) * 1.4; }
@@ -359,12 +374,73 @@ function activateZone(zn) {
   state.activeZone = zn;
   state.briefDismissed = null;
   dioramas.setActive(zn.id);
-  if (state.cam !== "showcase") state.cam = "mission";
   character.setPresent(true, 1);
+  if (!cut.seen.has(zn.id) && !reducedMotion() && state.cam !== "showcase") { startCutscene(zn); return; }
+  if (state.cam !== "showcase") state.cam = "mission";
   hud.openBriefing(zn, { openWheel: () => hud.openWheel(false) });
   hud.caption(zn.caption, 6);
 }
+
+/* ---------------- cutscenes: letterbox, three cuts, then the briefing ---------------- */
+const cut = { active: false, zone: null, shots: [], i: 0, t: 0, seen: new Set() };
+function startCutscene(zn) {
+  cut.active = true; cut.zone = zn; cut.i = 0; cut.t = 0; cut.seen.add(zn.id);
+  state.cam = "cutscene";
+  const p = player.pos.clone();
+  // face the mission camera at three-quarters, so every shot sees the same pose
+  const mc = missionCameraTarget(zn).pos;
+  player.heading = Math.atan2(mc.x - p.x, mc.z - p.z) + 0.35;
+  character.object.rotation.y = player.heading;
+  const f = new THREE.Vector3(Math.sin(player.heading), 0, Math.cos(player.heading));
+  const left = new THREE.Vector3(f.z, 0, -f.x);
+  const head = p.clone().add(new THREE.Vector3(0, 1.6, 0));
+  const D = new THREE.Vector3(3.4, 1.9, zn.z - 0.4);
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  // over-the-shoulder: behind Abdullah on the far side from the hologram, offset to one shoulder
+  const away = new THREE.Vector3(p.x - D.x, 0, p.z - D.z).normalize(), perp = new THREE.Vector3(away.z, 0, -away.x);
+  const ots = (back, side) => p.clone().addScaledVector(away, back).addScaledVector(perp, side).add(V(0, 1.78, 0));
+  // the built-in figure has a simple face, so it gets a medium shot; a real avatar gets a close-up
+  const close = character.isRealistic ? [1.35, 1.1, 0.6] : [2.6, 2.25, 0.9];
+  cut.shots = [
+    { dur: 1.6, from: { pos: p.clone().add(V(-5.6, 3.7, 7.4)), look: V(1.6, 1.1, zn.z - 0.4) }, to: { pos: p.clone().add(V(-4.6, 3.2, 6.3)), look: V(1.7, 1.25, zn.z - 0.4) } },
+    { dur: 1.5, from: { pos: ots(1.7, 0.5), look: D.clone() }, to: { pos: ots(1.4, 0.45), look: D.clone().add(V(0, -0.1, 0)) }, start: () => character.playGesture(zn.gesture || "core", 3.3) },
+    { dur: 1.7, from: { pos: head.clone().addScaledVector(f, close[0]).addScaledVector(left, close[2]).add(V(0, character.isRealistic ? 0.04 : -0.15, 0)), look: head.clone().add(V(0, character.isRealistic ? -0.06 : -0.35, 0)) }, to: { pos: head.clone().addScaledVector(f, close[1]).addScaledVector(left, close[2] * 0.85).add(V(0, character.isRealistic ? 0.02 : -0.15, 0)), look: head.clone().add(V(0, character.isRealistic ? -0.05 : -0.35, 0)) } },
+  ];
+  document.body.classList.add("cutscene");
+  hud.caption(zn.caption, 5.2);
+  cut.shots[0].start?.();
+}
+function updateCutsceneCamera() {
+  const s = cut.shots[cut.i]; if (!s) return;
+  const u = smoothstep(0, 1, cut.t / s.dur);
+  const pos = s.from.pos.clone().lerp(s.to.pos, u), look = s.from.look.clone().lerp(s.to.look, u);
+  camera.position.copy(world.occluders.length ? unoccluded(new THREE.Vector3(player.pos.x, 1.55, player.pos.z), pos) : pos);
+  camera.lookAt(look);
+}
+function tickCutscene(dt) {
+  if (!cut.active) return;
+  cut.t += dt;
+  if (cut.t >= cut.shots[cut.i].dur) { cut.i++; cut.t = 0; if (cut.i >= cut.shots.length) return endCutscene(); cut.shots[cut.i].start?.(); }
+}
+function endCutscene(skipped = false) {
+  if (!cut.active) return;
+  cut.active = false;
+  document.body.classList.remove("cutscene");
+  // hand over to the mission camera from wherever the last shot left it
+  const piv = player.pos;
+  camRig.ang = Math.atan2(camera.position.x - piv.x, camera.position.z - piv.z);
+  camRig.r = Math.hypot(camera.position.x - piv.x, camera.position.z - piv.z);
+  camRig.y = camera.position.y;
+  camRig.look.copy(tmpV.set(0, 0, -1).applyQuaternion(camera.quaternion).multiplyScalar(2).add(camera.position));
+  if (state.activeZone && state.activeZone.id === cut.zone.id) {
+    state.cam = "mission";
+    hud.openBriefing(cut.zone, { openWheel: () => hud.openWheel(false) });
+    if (skipped) hud.caption(cut.zone.caption, 4);
+  } else state.cam = "follow";
+}
+function skipCutscene() { if (cut.active) endCutscene(true); }
 function deactivateZone() {
+  if (cut.active) endCutscene();
   state.activeZone = null;
   dioramas.setActive(null);
   hud.closeBriefing();
@@ -387,6 +463,7 @@ function pickSkill(skill) {
 /* ---------------- input ---------------- */
 window.addEventListener("keydown", (e) => {
   if (!state.started || !$("textview").hidden) return;
+  if (cut.active && ["Escape", "Space", "Enter", "Tab"].includes(e.code)) { e.preventDefault(); skipCutscene(); return; }
   if (e.code === "Tab") { e.preventDefault(); if (!e.repeat) hud.openWheel(true); return; }
   if (e.code === "Escape") { if (hud.wheel.open) hud.closeWheel(); else if (hud.briefZone) { hud.closeBriefing(); state.briefDismissed = state.activeZone?.id; exitMissionCamera(); } return; }
   if (e.target.closest && e.target.closest("button, a, input, [role=menuitem]") && (e.code === "Space" || e.code === "Enter")) return;
@@ -431,7 +508,11 @@ window.addEventListener("pointermove", (e) => {
     drag.x = e.clientX; drag.y = e.clientY;
   }
 });
-canvas.addEventListener("pointerdown", (e) => { if (state.mode === "free") { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture?.(e.pointerId); } });
+window.addEventListener("wheel", () => skipCutscene(), { passive: true });
+window.addEventListener("touchmove", () => skipCutscene(), { passive: true });
+document.getElementById("letterbox-skip").addEventListener("click", skipCutscene);
+canvas.addEventListener("pointerdown", (e) => {
+  if (cut.active) { skipCutscene(); return; } if (state.mode === "free") { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture?.(e.pointerId); } });
 window.addEventListener("pointerup", () => { drag = null; });
 
 // Touch joystick
@@ -491,7 +572,8 @@ function loop() {
   const now = performance.now();
   worldTime += dt;
 
-  if (state.started) maybeSnap();
+  if (state.started && !cut.active) maybeSnap();
+  tickCutscene(rawDt);
   updatePlayer(dt);
   updateLook();
   character.update(dt, { speed: player.speed, turnRate: player.turnRate });
@@ -511,7 +593,7 @@ function loop() {
 function render() { if (composer) composer.render(); else renderer.render(scene, camera); }
 
 // Exposed for automated checks
-window.__portfolio = { state, player, camera, camRig, goToZone, pickSkill, setMode, hud, ZONES, zToScroll,
+window.__portfolio = { cut, skipCutscene, state, player, camera, camRig, goToZone, pickSkill, setMode, hud, ZONES, zToScroll,
   teleport(z) { player.pos.set(0, 0, z); window.scrollTo(0, zToScroll(z)); state.lastScrollAt = performance.now(); } };
 
 init();

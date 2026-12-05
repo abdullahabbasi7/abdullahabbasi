@@ -47,10 +47,10 @@ export const SKILLS = [
 
 // Zones along the boulevard, in walking order. z is the ring position (metres, walking toward -z).
 export const ZONES = [
-  { id: "S", kind: "skills", z: -20, blip: "S", color: "#13858C", name: "Skill plaza",
+  { id: "S", kind: "skills", z: -20, gesture: "core", blip: "S", color: "#13858C", name: "Skill plaza",
     title: "Skill plaza", kicker: "Open the wheel",
     caption: "Hold Tab, or press the skill wheel button, to see what I work with." },
-  { id: "M1", kind: "mission", z: -44, blip: "M1", color: "#E9A21A", name: "Mission 1: PULSE",
+  { id: "M1", kind: "mission", z: -42, gesture: "nlp", blip: "M1", color: "#E9A21A", name: "Mission 1: PULSE",
     kicker: "Final year project, team of 3, 2026 to present",
     title: "PULSE",
     caption: "Turning raw bilingual messages into structured bookings, with 98.6% of fields correct.",
@@ -62,7 +62,7 @@ export const ZONES = [
     metrics: [["98.6%", "fields correct on hand-written messages"], ["0.997", "entity F1 on 800 held-out messages"], ["46", "automated tests"]],
     tags: ["Python", "FastAPI", "React", "PostgreSQL", "Scikit-learn", "Docker"],
     links: [["Code on GitHub", "https://github.com/abdullahabbasi7/PULSE"]] },
-  { id: "M2", kind: "mission", z: -68, blip: "M2", color: "#E9A21A", name: "Mission 2: Real Estate AI",
+  { id: "M2", kind: "mission", z: -64, gesture: "llm", blip: "M2", color: "#E9A21A", name: "Mission 2: Real Estate AI",
     kicker: "Personal project, 2026", title: "Real Estate AI",
     caption: "Give it an address, get back an investment memo, for $0 in running costs.",
     about: "A four-agent LangGraph pipeline (analyst, market scout, valuation, synthesis) that turns an address into an investment memo.",
@@ -73,7 +73,7 @@ export const ZONES = [
     metrics: [["4", "cooperating agents"], ["$0", "running cost"]],
     tags: ["Python", "LangGraph", "FastAPI", "Next.js", "ChromaDB", "Ollama", "Groq"],
     links: [["Code on GitHub", "https://github.com/abdullahabbasi7/realestate-ai"]] },
-  { id: "M3", kind: "mission", z: -92, blip: "M3", color: "#E9A21A", name: "Mission 3: JobFit",
+  { id: "M3", kind: "mission", z: -86, gesture: "data", blip: "M3", color: "#E9A21A", name: "Mission 3: JobFit",
     kicker: "Machine Learning course project", title: "JobFit, resume skill match",
     caption: "Upload a CV and a job description, get a match score and the skills that are missing.",
     about: "Compares a resume with a job description and rates the candidate as a good or poor fit.",
@@ -85,7 +85,7 @@ export const ZONES = [
     metrics: [["90+", "skills in the skill bank"], ["3", "signals in the score"]],
     tags: ["Python", "Scikit-learn", "NLTK", "TF-IDF", "pypdf", "Gradio"],
     links: [["Code on GitHub", "https://github.com/abdullahabbasi7/RESUME-SCREENING"]] },
-  { id: "M4", kind: "mission", z: -116, blip: "M4", color: "#E9A21A", name: "Mission 4: PPE detection",
+  { id: "M4", kind: "mission", z: -108, gesture: "cv", blip: "M4", color: "#E9A21A", name: "Mission 4: PPE detection",
     kicker: "Computer vision project", title: "PPE detection system",
     caption: "Helmet on? Vest on? The model checks every frame.",
     about: "A YOLOv8 model trained to detect helmets and safety vests in images and video.",
@@ -93,7 +93,7 @@ export const ZONES = [
     metrics: [["2", "PPE classes"]],
     tags: ["Python", "YOLOv8", "OpenCV", "Gradio"],
     links: [] },
-  { id: "SM", kind: "side", z: -138, blip: "SM", color: "#E9A21A", name: "Side missions",
+  { id: "SM", kind: "side", z: -128, gesture: "full", blip: "SM", color: "#E9A21A", name: "Side missions",
     kicker: "Smaller projects", title: "Side missions",
     caption: "Smaller builds that taught me the basics properly.",
     side: [
@@ -101,7 +101,7 @@ export const ZONES = [
       { name: "Cricket analytics", text: "Cleaned and visualized player and team data to surface performance trends.", tags: ["Pandas", "Seaborn"] },
       { name: "Hotel system & tour planner", text: "C++ console applications built with object-oriented design and data structures.", tags: ["C++", "OOP"] },
     ] },
-  { id: "XP", kind: "career", z: -160, blip: "XP", color: "#2F65AE", name: "Career",
+  { id: "XP", kind: "career", z: -163, gesture: "core", blip: "XP", color: "#2F65AE", name: "Safehouse hall",
     kicker: "Experience and education", title: "Career",
     caption: "Internship, a customer-facing job, and a degree finishing in 2027.",
     jobs: [
@@ -112,12 +112,12 @@ export const ZONES = [
       { role: "BS Artificial Intelligence", org: "SZABIST University, Islamabad", when: "2023 to 2027 (expected)", text: "CGPA 3.29 / 4.00. Coursework: Machine Learning, Deep Learning, Data Structures, OOP, Database Systems." },
       { role: "Intermediate in Computer Science", org: "Islamabad Model College for Boys, I-8/3", when: "2022", text: "70%" },
     ] },
-  { id: "C", kind: "contact", z: -182, blip: "C", color: "#2E8A57", name: "Safehouse",
+  { id: "C", kind: "contact", z: -181, gesture: "present", blip: "C", color: "#2E8A57", name: "Safehouse lounge",
     kicker: "Get in touch", title: "Direct comms",
     caption: "Open to AI/ML engineering, data science and software engineering roles." },
 ];
 
-export const PATH = { start: 6, end: -188, halfWidth: 11 };
+export const PATH = { start: 6, end: -185, halfWidth: 6.6, gateZ: -142, houseFront: -150, partition: -172, houseBack: -190 };
 
 // Optional custom character. Drop a rigged, Draco-compressed (or plain) .glb at models/abdullah.glb
 // and name its animation clips like this. Missing clips fall back gracefully.
