@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Abdullah Iftikhar Abbasi – AI / Machine Learning Engineer</title>
+  <meta name="description" content="Portfolio of Abdullah Iftikhar Abbasi, AI / Machine Learning Engineer working on NLP, LLM agents and full-stack AI applications. Islamabad, Pakistan.">
+  <meta property="og:title" content="Abdullah Iftikhar Abbasi – AI / Machine Learning Engineer">
+  <meta property="og:description" content="Walk through my projects in a 3D city: PULSE, Real Estate AI, JobFit and more.">
+  <meta name="theme-color" content="#DCE8F1">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/BarlowCondensed-Bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "./vendor/three/three.module.js",
+      "three/addons/": "./vendor/three/addons/"
+  } }
+  </script>
+</head>
+<body>
+  <!-- Long track that drives guided scroll mode -->
+  <div id="scroll-track" aria-hidden="true"></div>
+
+  <canvas id="scene" aria-label="3D city where Abdullah walks between his projects"></canvas>
+
+  <!-- Loading screen -->
+  <section id="loader" aria-live="polite">
+    <div class="loader-art" aria-hidden="true">
+      <span class="loader-band b1"></span><span class="loader-band b2"></span><span class="loader-band b3"></span>
+    </div>
+    <div class="loader-body">
+      <h1 class="loader-name">Abdullah<br>Iftikhar Abbasi</h1>
+      <p class="loader-role">AI / Machine Learning Engineer working on NLP, LLM agents and full-stack AI apps</p>
+      <div class="loader-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><span id="loader-fill"></span></div>
+      <p class="loader-tip" id="loader-tip">Hold Tab to open the skill wheel.</p>
+      <div class="loader-actions">
+        <button id="btn-start" class="btn btn-primary" disabled>Loading…</button>
+        <button id="btn-skip" class="btn btn-quiet" disabled>Skip intro</button>
+        <button id="btn-text-early" class="btn btn-quiet">Read as a page</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="flash" aria-hidden="true"></div>
+  <div id="vignette" aria-hidden="true"></div>
+
+  <!-- HUD -->
+  <div id="hud" hidden>
+    <nav id="hud-controls" aria-label="View controls">
+      <button id="btn-mode" class="chip" aria-pressed="false" title="Switch between guided scroll and free roam (F)">Free roam</button>
+      <button id="btn-wheel" class="chip" title="Open the skill wheel (hold Tab)">Skill wheel <kbd>Tab</kbd></button>
+      <button id="btn-subs" class="chip" aria-pressed="true" title="Show or hide captions">Captions on</button>
+      <button id="btn-text" class="chip">Read as a page</button>
+    </nav>
+
+    <aside id="hud-stats" aria-label="Profile">
+      <div class="stats-name">ABDULLAH ABBASI</div>
+      <div class="stats-zone" id="stats-zone">Boulevard</div>
+      <ul class="stats-bars" id="stats-bars"></ul>
+    </aside>
+
+    <div id="minimap-wrap">
+      <canvas id="minimap" width="220" height="150" aria-label="Mini-map. Click a blip to walk there."></canvas>
+      <div class="minimap-legend" id="minimap-legend"></div>
+    </div>
+
+    <p id="subtitle" role="status"></p>
+    <p id="hint"></p>
+
+    <div id="joystick" hidden><span id="joystick-knob"></span></div>
+  </div>
+
+  <!-- Mission briefing drawer -->
+  <aside id="briefing" aria-live="polite" aria-hidden="true">
+    <header class="brief-head">
+      <span class="brief-kicker" id="brief-kicker"></span>
+      <h2 id="brief-title"></h2>
+      <button class="brief-close" id="brief-close" aria-label="Close briefing">×</button>
+    </header>
+    <div class="brief-body" id="brief-body"></div>
+  </aside>
+
+  <!-- Radial skill wheel -->
+  <div id="wheel" hidden>
+    <svg id="wheel-svg" viewBox="-260 -260 520 520" role="menu" aria-label="Skill wheel"></svg>
+    <div id="wheel-center">
+      <div class="wc-name" id="wc-name">Choose a skill</div>
+      <div class="wc-tools" id="wc-tools">Move to a wedge, release or click to pick</div>
+    </div>
+  </div>
+
+  <!-- Plain page version (also the no-WebGL fallback) -->
+  <section id="textview" hidden aria-label="Portfolio as a page">
+    <button class="btn btn-quiet tv-close" id="tv-close">Back to the 3D city</button>
+    <div id="textview-body"></div>
+  </section>
+
+  <noscript><p class="noscript">This portfolio needs JavaScript. My CV: <a href="assets/Abdullah_Abbasi_CV.pdf">Abdullah_Abbasi_CV.pdf</a></p></noscript>
+
+  <script src="vendor/gsap/gsap.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
